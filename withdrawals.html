@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RENDA LCS — Levantamentos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#34d058;--muted:#cfeee0;--warn:#ffb84d;--bg-overlay: rgba(0,0,0,0.55);--card-radius:12px;--max-width:980px;--gap:14px}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Arial,sans-serif;color:#eafaf0}
+    body{background:url('background.jpg') center/cover no-repeat fixed;background-color:#050608;display:flex;flex-direction:column;min-height:100vh;line-height:1.35}
+    .site-header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));backdrop-filter: blur(6px)}
+    .site-header h1{margin:0;color:var(--accent);font-weight:700;font-size:18px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700;background:var(--accent);color:#04260f;box-shadow:0 10px 24px rgba(52,208,88,0.12);min-width:120px;text-align:center;white-space:nowrap}
+    .btn.ghost{background:transparent;color:#eafaf0;border:1px solid rgba(255,255,255,0.06);box-shadow:none}
+    .btn.warn{background:var(--warn);color:#04260f}
+    main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
+    .wrap{width:100%;max-width:var(--max-width);display:grid;grid-template-columns:360px 1fr;gap:var(--gap);align-items:start}
+    .card{background:linear-gradient(180deg,var(--bg-overlay),rgba(0,0,0,0.35));border-radius:var(--card-radius);padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 18px 50px rgba(0,0,0,0.6);overflow:visible}
+    .summary h2{margin:0 0 8px 0;color:var(--accent);font-size:18px}
+    .balance{font-size:20px;font-weight:800;color:#dfffe6;margin-top:6px}
+    .small{font-size:13px;color:#cfeee0;margin-top:6px}
+    .countdown{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+    .count-block{background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:10px;min-width:84px;text-align:center;font-weight:700;color:#eafaf0}
+    .withdraw-action{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+    .note{margin-top:12px;padding:10px;border-radius:10px;background:rgba(0,255,120,0.04);color:#dfffe6;border:1px solid rgba(230,255,230,0.04);font-size:14px}
+    .history h3{margin:0 0 8px 0;color:var(--accent);font-size:16px}
+    .history-list{margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02)}
+    .history-row{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.03);align-items:center}
+    .history-row:last-child{border-bottom:0}
+    .history-type{font-weight:700}
+    .history-date{font-size:13px;color:#cfeee0}
+    .history-amount{font-weight:800;color:#eafaf0}
+    footer{height:44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));color:#cfeee0;font-weight:700}
+    @media (max-width:920px){.wrap{grid-template-columns:1fr;gap:12px}.count-block{min-width:72px}}
+    @media (max-width:420px){.site-header h1{font-size:16px}.btn{padding:8px 10px;min-width:100px}.count-block{padding:8px 10px;font-size:14px}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>RENDA LCS</h1>
+    <div>
+      <a href="home.html" class="btn ghost" style="text-decoration:none">Voltar</a>
+      <a href="account.html" class="btn ghost" style="text-decoration:none">Minha Conta</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <aside class="card summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Resumo da Conta</h2>
+        <div class="balance" id="balance">0.00 MT</div>
+        <div class="small" id="first-deposit-info">Primeiro depósito: —</div>
+
+        <div style="margin-top:12px">
+          <div class="small">Dias ativo desde o primeiro depósito</div>
+          <div style="margin-top:8px;font-weight:800;font-size:18px" id="days-active">— dias</div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="small">Tempo restante até poder levantar (15 dias)</div>
+          <div class="countdown" aria-live="polite" id="countdown">
+            <div class="count-block" id="cd-days">0d</div>
+            <div class="count-block" id="cd-hours">00h</div>
+            <div class="count-block" id="cd-mins">00m</div>
+            <div class="count-block" id="cd-secs">00s</div>
+          </div>
+        </div>
+
+        <div class="withdraw-action">
+          <button id="withdraw-btn" class="btn warn">Levantar dinheiro</button>
+          <div id="withdraw-status" class="small" style="color:#ffd6a6"></div>
+          <div id="msg" class="note" style="display:none"></div>
+        </div>
+      </aside>
+
+      <section class="card history" aria-labelledby="history-title">
+        <h3 id="history-title">Histórico de Movimentos</h3>
+        <div class="history-list" id="history-list" role="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>PT_♧2026♧_PT</footer>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'renda_accounts';
+  const SESSION_KEY = 'renda_current';
+  const WITHDRAW_WA = '+258855789422';
+  const REQUIRED_DAYS = 15;
+  const REQUIRED_MS = REQUIRED_DAYS * 24 * 60 * 60 * 1000;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+  // DOM
+  const balanceEl = document.getElementById('balance');
+  const historyList = document.getElementById('history-list');
+  const firstInfo = document.getElementById('first-deposit-info');
+  const daysActiveEl = document.getElementById('days-active');
+  const cdDays = document.getElementById('cd-days');
+  const cdHours = document.getElementById('cd-hours');
+  const cdMins = document.getElementById('cd-mins');
+  const cdSecs = document.getElementById('cd-secs');
+  const withdrawBtn = document.getElementById('withdraw-btn');
+  const withdrawStatus = document.getElementById('withdraw-status');
+  const msgEl = document.getElementById('msg');
+
+  function loadAccounts(){ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
+  function saveAccounts(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+  function currentEmail(){ return localStorage.getItem(SESSION_KEY); }
+  function getAccount(){ const email = currentEmail(); if(!email) return null; return loadAccounts().find(a=>a.email===email) || null; }
+  function updateAccount(acc){ const list = loadAccounts(); const i = list.findIndex(x=>x.email===acc.email); if(i>-1){ list[i]=acc; saveAccounts(list); } }
+
+  function fmtDate(iso){ try{ return new Date(iso).toLocaleString(); }catch(e){ return iso || '—'; } }
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  // interest logic (same as other pages)
+  function applyDailyInterest(acc){
+    if(!acc) return;
+    if(!Array.isArray(acc.history)) acc.history = [];
+    const now = new Date();
+    let balanceDelta = 0;
+    let changed = false;
+    acc.history.forEach(item => {
+      if(item.type !== 'deposit') return;
+      if(typeof item.principal !== 'number') item.principal = Number(item.amount) || 0;
+      if(!item.lastAccrual) item.lastAccrual = item.date || new Date().toISOString();
+      const last = new Date(item.lastAccrual);
+      const days = Math.floor((now - last) / MS_PER_DAY);
+      if(days <= 0) return;
+      const principalOld = item.principal;
+      const principalNew = principalOld * Math.pow(1.10, days);
+      const diff = principalNew - principalOld;
+      item.principal = Number(principalNew.toFixed(8));
+      const newLast = new Date(last.getTime() + days * MS_PER_DAY);
+      item.lastAccrual = newLast.toISOString();
+      balanceDelta += diff;
+      changed = true;
+    });
+    if(changed){
+      acc.balance = (acc.balance || 0) + Number(balanceDelta.toFixed(8));
+      acc.balance = Number(acc.balance.toFixed(8));
+      updateAccount(acc);
+    }
+  }
+
+  function computeTimes(firstIso){
+    if(!firstIso) return { daysActive: 0, remainingMs: REQUIRED_MS };
+    const first = new Date(firstIso);
+    const now = new Date();
+    const diff = now - first;
+    const daysActive = Math.floor(diff / MS_PER_DAY);
+    const remainingMs = Math.max(REQUIRED_MS - diff, 0);
+    return { daysActive, remainingMs };
+  }
+
+  function renderHistory(acc){
+    historyList.innerHTML = '';
+    const hist = Array.isArray(acc.history) ? acc.history.slice().reverse() : [];
+    if(hist.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'history-row';
+      empty.style.justifyContent = 'center';
+      empty.textContent = 'Nenhum movimento registrado ainda.';
+      historyList.appendChild(empty);
+      return;
+    }
+    hist.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'history-row';
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.flexDirection = 'column';
+      left.style.gap = '4px';
+      const type = document.createElement('div');
+      type.className = 'history-type';
+      type.textContent = item.type === 'deposit' ? 'Depósito' : (item.type === 'withdraw_request' ? 'Pedido de levantamento' : 'Levantamento');
+      const date = document.createElement('div');
+      date.className = 'history-date';
+      date.textContent = fmtDate(item.date);
+      left.appendChild(type);
+      left.appendChild(date);
+      const right = document.createElement('div');
+      right.className = 'history-amount';
+      right.textContent = item.amount ? (item.amount + ' MT') : (item.type === 'withdraw_request' ? '—' : '—');
+      row.appendChild(left);
+      row.appendChild(right);
+      historyList.appendChild(row);
+    });
+  }
+
+  function updateCountdownDisplay(ms){
+    const totalSecs = Math.floor(ms / 1000);
+    const days = Math.floor(totalSecs / (24*3600));
+    const hours = Math.floor((totalSecs % (24*3600)) / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    cdDays.textContent = days + 'd';
+    cdHours.textContent = pad(hours) + 'h';
+    cdMins.textContent = pad(mins) + 'm';
+    cdSecs.textContent = pad(secs) + 's';
+  }
+
+  function refreshUI(){
+    const acc = getAccount();
+    if(!acc){ alert('Faça login primeiro.'); window.location.href='index.html'; return; }
+    applyDailyInterest(acc);
+    const acc2 = getAccount();
+    balanceEl.textContent = (acc2.balance || 0).toFixed(2) + ' MT';
+    firstInfo.textContent = acc2.firstDeposit ? ('Primeiro depósito: ' + fmtDate(acc2.firstDeposit)) : 'Primeiro depósito: —';
+    const { daysActive, remainingMs } = computeTimes(acc2.firstDeposit);
+    daysActiveEl.textContent = daysActive + (daysActive === 1 ? ' dia' : ' dias');
+    updateCountdownDisplay(remainingMs);
+    if(!acc2.firstDeposit) withdrawStatus.textContent = 'Você ainda não fez um depósito.';
+    else withdrawStatus.textContent = daysActive >= REQUIRED_DAYS ? 'Elegível para levantamento.' : ('Aguarde ' + (REQUIRED_DAYS - daysActive) + ' dia(s) para poder levantar.');
+    renderHistory(acc2);
+  }
+
+  // live tick
+  let tickTimer = null;
+  function startTick(){
+    clearInterval(tickTimer);
+    tickTimer = setInterval(()=>{
+      const acc = getAccount();
+      if(!acc) return;
+      const { remainingMs } = computeTimes(acc.firstDeposit);
+      updateCountdownDisplay(remainingMs);
+      if(remainingMs <= 0) refreshUI();
+    }, 1000);
+  }
+
+  function showMessage(text, isError){
+    msgEl.style.display = 'block';
+    msgEl.textContent = text;
+    msgEl.style.borderColor = isError ? '#f5d6d6' : '#e6f3e6';
+    msgEl.style.background = isError ? 'rgba(255,230,230,0.04)' : 'rgba(0,255,120,0.04)';
+    clearTimeout(showMessage._t);
+    showMessage._t = setTimeout(()=> msgEl.style.display = 'none', 6000);
+  }
+
+  withdrawBtn.addEventListener('click', ()=>{
+    const acc = getAccount();
+    if(!acc){ alert('Faça login primeiro.'); window.location.href='index.html'; return; }
+    if(!acc.firstDeposit){ showMessage('Você precisa fazer um depósito primeiro.', true); return; }
+    const { daysActive, remainingMs } = computeTimes(acc.firstDeposit);
+    if(daysActive < REQUIRED_DAYS){ const remainingDays = Math.ceil(remainingMs / MS_PER_DAY); showMessage('Ainda não passaram 15 dias desde o primeiro depósito. Aguarde ' + remainingDays + ' dia(s).', true); return; }
+    if(!Array.isArray(acc.history)) acc.history = [];
+    acc.history.push({ type: 'withdraw_request', amount: 0, date: new Date().toISOString() });
+    updateAccount(acc);
+    refreshUI();
+    showMessage('Pedido de levantamento registado. Abrindo chat para finalizar.', false);
+    const text = 'Ola, quero levantar !';
+    const url = 'https://wa.me/' + WITHDRAW_WA.replace(/\D/g,'') + '?text=' + encodeURIComponent(text);
+    window.open(url, '_blank');
+  });
+
+  // init
+  refreshUI();
+  startTick();
+  window.addEventListener('storage', (e)=>{ if(e.key === STORAGE_KEY || e.key === SESSION_KEY) refreshUI(); });
+})();
+</script>
+</body>
+</html>
